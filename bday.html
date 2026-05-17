@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday BFF! 🎉</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Pacifico&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream:#FFF8F0; --pink:#FF6B9D; --yellow:#FFD166;
+    --mint:#06D6A0; --coral:#FF9A76; --lavender:#C77DFF;
+    --sky:#74C0FC; --dark:#2D2D2D;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{
+    font-family:'Quicksand',sans-serif;
+    background:var(--cream);
+    overflow-x:hidden;
+    cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ctext y='28' font-size='28'%3E⭐%3C/text%3E%3C/svg%3E"),auto;
+  }
+
+  /* FLOATING DECO */
+  .floating-deco{position:fixed;pointer-events:none;z-index:0;animation:floatUp linear infinite;opacity:0.4;}
+  @keyframes floatUp{
+    0%{transform:translateY(100vh) rotate(0deg);opacity:0;}
+    10%{opacity:0.4;}90%{opacity:0.4;}
+    100%{transform:translateY(-20vh) rotate(360deg);opacity:0;}
+  }
+
+  /* MUSIC BTN */
+  #music-btn{
+    position:fixed;top:20px;right:20px;z-index:9999;
+    background:var(--pink);border:none;border-radius:50%;
+    width:52px;height:52px;font-size:1.4rem;cursor:pointer;
+    box-shadow:0 4px 15px rgba(255,107,157,0.4);
+    transition:all 0.3s;animation:mbPulse 2s infinite;
+  }
+  #music-btn:hover{transform:scale(1.15);}
+  @keyframes mbPulse{
+    0%,100%{box-shadow:0 4px 15px rgba(255,107,157,0.4);}
+    50%{box-shadow:0 4px 30px rgba(255,107,157,0.8);}
+  }
+
+  /* SCREENS */
+  .screen{display:none;min-height:100vh;width:100%;position:relative;}
+  .screen.active{display:flex;}
+
+  /* SHARED ANIMATIONS */
+  @keyframes bounceIn{
+    0%{transform:scale(0.5) translateY(30px);opacity:0;}
+    70%{transform:scale(1.05) translateY(-5px);opacity:1;}
+    100%{transform:scale(1) translateY(0);opacity:1;}
+  }
+  @keyframes wiggleLoop{0%,100%{transform:rotate(-5deg);}50%{transform:rotate(5deg);}}
+  @keyframes pop{
+    0%{transform:scale(1);opacity:1;}
+    50%{transform:scale(1.8);opacity:0.5;}
+    100%{transform:scale(0);opacity:0;}
+  }
+
+  /* BTN */
+  .btn-primary{
+    background:linear-gradient(135deg,var(--pink),var(--coral));
+    color:white;border:none;padding:1rem 2.5rem;border-radius:100px;
+    font-size:1.1rem;font-family:'Quicksand',sans-serif;font-weight:700;
+    cursor:pointer;box-shadow:0 6px 25px rgba(255,107,157,0.4);transition:all 0.3s;
+  }
+  .btn-primary:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 10px 35px rgba(255,107,157,0.5);}
+
+  /* ── SCREEN 1: WELCOME ── */
+  #screen-welcome{
+    flex-direction:column;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,#FFE5F0 0%,#FFF0E5 50%,#E5F5FF 100%);
+    text-align:center;padding:2rem;gap:1.5rem;
+  }
+  .welcome-badge{
+    background:var(--pink);color:white;padding:0.4rem 1.5rem;border-radius:100px;
+    font-size:0.9rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+    animation:bounceIn 0.8s ease;
+  }
+  .welcome-title{
+    font-family:'Pacifico',cursive;font-size:clamp(3rem,10vw,6rem);
+    color:var(--dark);line-height:1.1;animation:bounceIn 0.8s 0.2s ease both;
+  }
+  .welcome-title span{color:var(--pink);}
+  .welcome-sub{font-family:'Caveat',cursive;font-size:1.6rem;color:#888;animation:bounceIn 0.8s 0.4s ease both;}
+  .welcome-emoji{font-size:5rem;animation:bounceIn 0.8s 0.6s ease both,wiggleLoop 3s 1.6s ease-in-out infinite;}
+  #screen-welcome .btn-primary{animation:bounceIn 0.8s 0.8s ease both;}
+
+  /* ── SHARED GAME STYLES ── */
+  .game-header{text-align:center;color:white;z-index:10;}
+  .game-title{
+    font-family:'Pacifico',cursive;font-size:clamp(1.8rem,6vw,3rem);
+    text-shadow:0 3px 10px rgba(0,0,0,0.3);
+  }
+  .game-instruction{font-family:'Caveat',cursive;font-size:1.4rem;opacity:0.9;margin-top:0.3rem;}
+  .score-bar{
+    display:flex;align-items:center;gap:1rem;
+    background:rgba(255,255,255,0.2);backdrop-filter:blur(10px);
+    border-radius:100px;padding:0.6rem 1.5rem;
+    color:white;font-weight:700;font-size:1rem;z-index:10;
+  }
+  .progress-bar-wrap{
+    width:100%;max-width:600px;background:rgba(255,255,255,0.2);
+    border-radius:100px;height:12px;overflow:hidden;z-index:10;
+  }
+  .progress-fill{
+    height:100%;background:linear-gradient(90deg,#FFD166,#FF6B9D);
+    border-radius:100px;transition:width 0.4s ease;width:0%;
+  }
+  .game-complete-msg{
+    display:none;flex-direction:column;align-items:center;
+    gap:1rem;text-align:center;color:white;z-index:10;
+  }
+  .game-complete-msg.show{display:flex;}
+  .complete-emoji{font-size:4rem;animation:bounceIn 0.5s ease;}
+  .complete-text{font-family:'Pacifico',cursive;font-size:2rem;text-shadow:0 3px 10px rgba(0,0,0,0.3);}
+
+  /* STEP DOTS */
+  .step-dots{display:flex;gap:8px;z-index:10;}
+  .step-dot{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,0.35);transition:all 0.3s;}
+  .step-dot.active{background:white;transform:scale(1.3);}
+
+  /* ── SCREEN 2: BALLOON POP ── */
+  #screen-game1{
+    flex-direction:column;align-items:center;justify-content:flex-start;
+    background:linear-gradient(160deg,#667eea 0%,#764ba2 50%,#f093fb 100%);
+    padding:2rem 1rem;gap:1rem;overflow:hidden;
+  }
+  #balloon-arena{
+    position:relative;width:100%;max-width:600px;height:400px;
+    border-radius:24px;background:rgba(255,255,255,0.1);
+    backdrop-filter:blur(5px);border:2px solid rgba(255,255,255,0.2);
+    overflow:hidden;z-index:10;
+  }
+  .balloon{
+    position:absolute;font-size:2.5rem;cursor:pointer;user-select:none;
+    animation:balloonBob linear infinite;
+    filter:drop-shadow(0 4px 8px rgba(0,0,0,0.2));
+  }
+  .balloon:hover{transform:scale(1.15);}
+  .balloon.popped{animation:pop 0.3s ease forwards !important;pointer-events:none;}
+  @keyframes balloonBob{
+    0%{transform:translateY(0) rotate(-5deg);}
+    25%{transform:translateY(-15px) rotate(5deg);}
+    50%{transform:translateY(-5px) rotate(-3deg);}
+    75%{transform:translateY(-20px) rotate(4deg);}
+    100%{transform:translateY(0) rotate(-5deg);}
+  }
+  .confetti-burst{
+    position:absolute;pointer-events:none;font-size:1.2rem;
+    animation:burst 0.8s ease forwards;
+  }
+  @keyframes burst{
+    0%{transform:translate(0,0) scale(1);opacity:1;}
+    100%{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0;}
+  }
+
+  /* ── SCREEN 3: CATCH THE GIFTS ── */
+  #screen-game2{
+    flex-direction:column;align-items:center;justify-content:flex-start;
+    background:linear-gradient(160deg,#f7971e 0%,#ffd200 40%,#ff6bbd 100%);
+    padding:2rem 1rem;gap:1rem;overflow:hidden;
+  }
+  #catch-arena{
+    position:relative;width:100%;max-width:600px;height:420px;
+    border-radius:24px;background:rgba(255,255,255,0.15);
+    backdrop-filter:blur(5px);border:2px solid rgba(255,255,255,0.25);
+    overflow:hidden;z-index:10;cursor:none;
+    touch-action:none;
+  }
+  #basket{
+    position:absolute;bottom:12px;font-size:3rem;
+    transform:translateX(-50%);
+    filter:drop-shadow(0 4px 8px rgba(0,0,0,0.25));
+    user-select:none;pointer-events:none;
+    transition:left 0.05s linear;
+  }
+  .falling-item{
+    position:absolute;font-size:2.2rem;user-select:none;
+    pointer-events:none;animation:fall linear forwards;
+  }
+  @keyframes fall{
+    0%{transform:translateY(-60px) rotate(0deg);opacity:1;}
+    100%{transform:translateY(520px) rotate(360deg);opacity:1;}
+  }
+  .catch-flash{
+    position:absolute;pointer-events:none;font-size:1.6rem;
+    animation:flashUp 0.7s ease forwards;z-index:20;
+  }
+  @keyframes flashUp{
+    0%{opacity:1;transform:translateY(0) scale(1);}
+    100%{opacity:0;transform:translateY(-60px) scale(1.5);}
+  }
+  #catch-lives{letter-spacing:4px;}
+
+  /* ── SCREEN 4: GALLERY ── */
+  #screen-gallery{
+    flex-direction:column;align-items:center;
+    background:linear-gradient(160deg,#FFF0E5 0%,#FFE5F5 50%,#E5F0FF 100%);
+    padding:3rem 1.5rem 5rem;gap:2rem;
+  }
+  .gallery-header{text-align:center;animation:bounceIn 0.8s ease;}
+  .gallery-tag{
+    background:var(--lavender);color:white;padding:0.3rem 1.2rem;
+    border-radius:100px;font-size:0.85rem;font-weight:700;
+    letter-spacing:2px;display:inline-block;margin-bottom:0.8rem;
+  }
+  .gallery-title{font-family:'Pacifico',cursive;font-size:clamp(2.5rem,8vw,5rem);color:var(--dark);line-height:1;}
+  .gallery-title span{color:var(--pink);}
+  .gallery-subtitle{font-family:'Caveat',cursive;font-size:1.5rem;color:#999;margin-top:0.5rem;}
+
+  /* POLAROID GRID */
+  .polaroid-grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+    gap:2rem;width:100%;max-width:1100px;
+  }
+  .polaroid-wrap{
+    display:flex;justify-content:center;
+    opacity:0;animation:polaroidReveal 0.8s ease forwards;
+  }
+  @keyframes polaroidReveal{
+    0%{opacity:0;transform:translateY(40px) rotate(var(--rot));}
+    100%{opacity:1;transform:translateY(0) rotate(var(--rot));}
+  }
+  .polaroid{
+    background:white;padding:14px 14px 60px;
+    box-shadow:0 8px 30px rgba(0,0,0,0.12),0 2px 8px rgba(0,0,0,0.08);
+    border-radius:4px;width:220px;
+    transition:transform 0.3s ease,box-shadow 0.3s ease;
+    position:relative;cursor:pointer;
+  }
+  .polaroid:hover{
+    transform:translateY(-8px) rotate(0deg) scale(1.04) !important;
+    box-shadow:0 20px 50px rgba(0,0,0,0.2);z-index:100;
+  }
+  .polaroid-tape{
+    position:absolute;top:-12px;left:50%;transform:translateX(-50%);
+    width:60px;height:22px;background:rgba(255,209,107,0.7);border-radius:3px;z-index:5;
+  }
+  .photo-placeholder{
+    width:100%;aspect-ratio:1;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;
+    border-radius:2px;font-size:3.5rem;gap:0.5rem;overflow:hidden;
+  }
+  .photo-placeholder .placeholder-label{
+    font-family:'Caveat',cursive;font-size:0.9rem;
+    color:rgba(255,255,255,0.85);text-align:center;font-weight:600;padding:0 0.5rem;
+  }
+  .polaroid-caption{
+    position:absolute;bottom:10px;left:14px;right:14px;
+    text-align:center;font-family:'Caveat',cursive;font-size:1.05rem;
+    color:#555;font-weight:600;line-height:1.3;
+  }
+
+  /* BIRTHDAY CARD */
+  .bday-card{
+    background:white;border-radius:24px;padding:3rem 2rem;
+    max-width:700px;width:100%;text-align:center;
+    box-shadow:0 10px 40px rgba(0,0,0,0.1);
+    position:relative;overflow:hidden;margin-top:1rem;
+  }
+  .bday-card::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:6px;
+    background:linear-gradient(90deg,#FF6B9D,#FFD166,#06D6A0,#74C0FC,#C77DFF);
+  }
+  .card-emoji{font-size:4rem;margin-bottom:1rem;display:block;}
+  .card-title{font-family:'Pacifico',cursive;font-size:2.2rem;color:var(--dark);margin-bottom:1rem;}
+  .card-message{font-family:'Caveat',cursive;font-size:1.4rem;color:#666;line-height:1.7;margin-bottom:1.5rem;}
+  .card-sig{font-family:'Pacifico',cursive;font-size:1.5rem;color:var(--pink);}
+  .card-confetti{position:absolute;font-size:1.2rem;opacity:0.3;pointer-events:none;}
+
+  /* LIGHTBOX */
+  #lightbox{
+    display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);
+    z-index:99999;align-items:center;justify-content:center;
+    padding:2rem;backdrop-filter:blur(10px);
+  }
+  #lightbox.open{display:flex;}
+  .lightbox-inner{
+    background:white;padding:20px 20px 70px;border-radius:4px;
+    max-width:420px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.4);
+    animation:bounceIn 0.4s ease;position:relative;text-align:center;
+  }
+  .lightbox-photo-placeholder{
+    width:100%;aspect-ratio:1;display:flex;align-items:center;
+    justify-content:center;font-size:6rem;border-radius:2px;
+  }
+  .lightbox-caption{
+    position:absolute;bottom:15px;left:20px;right:20px;
+    font-family:'Caveat',cursive;font-size:1.3rem;color:#444;font-weight:600;line-height:1.4;
+  }
+  #lightbox-close{
+    position:absolute;top:-15px;right:-15px;background:var(--pink);
+    color:white;border:none;border-radius:50%;width:36px;height:36px;
+    font-size:1.1rem;cursor:pointer;font-weight:700;
+    box-shadow:0 4px 12px rgba(0,0,0,0.2);z-index:10;
+  }
+
+  /* SPARKLE */
+  .sparkle{position:fixed;pointer-events:none;font-size:1rem;animation:sparkleOut 0.8s ease forwards;z-index:9998;}
+  @keyframes sparkleOut{
+    0%{opacity:1;transform:scale(1) translateY(0);}
+    100%{opacity:0;transform:scale(0) translateY(-30px);}
+  }
+
+  /* FLOATING HEART */
+  .floating-heart{position:fixed;pointer-events:none;animation:floatHeart 4s ease-in forwards;z-index:9998;}
+  @keyframes floatHeart{
+    0%{transform:translateY(0) scale(1);opacity:0.8;}
+    100%{transform:translateY(-100vh) scale(0.3);opacity:0;}
+  }
+
+  @media(max-width:480px){
+    .polaroid-grid{grid-template-columns:repeat(2,1fr);gap:1rem;}
+    .polaroid{width:100%;}
+    #balloon-arena,#catch-arena{height:320px;}
+  }
+</style>
+</head>
+<body>
+
+<audio id="bg-music" loop>
+  <source src="wave to earth - love. (lyrics).mp3" type="audio/mpeg">
+</audio>
+<button id="music-btn" title="Toggle Music">🎵</button>
+<div id="floating-deco-container"></div>
+<div id="sparkle-container"></div>
+
+<!-- ══════ SCREEN 1 · WELCOME ══════ -->
+<div id="screen-welcome" class="screen active">
+  <span class="welcome-badge">✨ A Very Special Day ✨</span>
+  <h1 class="welcome-title">Happy <span>Birthday!</span></h1>
+  <p class="welcome-sub">To my absolute favorite internet friend 🌸</p>
+  <div class="welcome-emoji">🎂</div>
+  <p style="font-family:'Caveat',cursive;font-size:1.2rem;color:#aaa;animation:bounceIn 0.8s 0.7s ease both;">2 cute games before the surprise!</p>
+  <button class="btn-primary" onclick="startGame1()">Let's Play! 🎈</button>
+</div>
+
+<!-- ══════ SCREEN 2 · BALLOON POP ══════ -->
+<div id="screen-game1" class="screen">
+  <div class="game-header">
+    <h2 class="game-title"> Pop the cute icons like me!</h2>
+    <p class="game-instruction">Pop all 12 icons to continue~</p>
+  </div>
+  <div class="step-dots">
+    <div class="step-dot active"></div>
+    <div class="step-dot"></div>
+  </div>
+  <div class="score-bar">
+    <span>🎈</span><span id="b-score-text">0 / 12 popped</span><span>🎊</span>
+  </div>
+  <div id="balloon-arena"></div>
+  <div class="progress-bar-wrap">
+    <div class="progress-fill" id="b-progress"></div>
+  </div>
+  <div class="game-complete-msg" id="b-complete">
+    <div class="complete-emoji">🎉</div>
+    <div class="complete-text">You popped them all!</div>
+    <p style="font-family:'Caveat',cursive;font-size:1.3rem;opacity:0.9;">One more game to go~</p>
+    <button class="btn-primary" onclick="startGame2()">Next Game 🎁</button>
+  </div>
+</div>
+
+<!-- ══════ SCREEN 3 · CATCH THE GIFTS ══════ -->
+<div id="screen-game2" class="screen">
+  <div class="game-header">
+    <h2 class="game-title">🎁 Catch the Birthday Gifts!</h2>
+    <p class="game-instruction">Move your mouse / finger to catch them! Avoid 💣</p>
+  </div>
+  <div class="step-dots">
+    <div class="step-dot"></div>
+    <div class="step-dot active"></div>
+  </div>
+  <div class="score-bar">
+    <span>🎁</span>
+    <span id="c-score-text">Score: 0</span>
+    <span id="catch-lives">❤️❤️❤️</span>
+  </div>
+  <div id="catch-arena">
+    <div id="basket">🧺</div>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-fill" id="c-progress"></div>
+  </div>
+  <div class="game-complete-msg" id="c-complete">
+    <div class="complete-emoji" id="c-emoji">🌟</div>
+    <div class="complete-text" id="c-complete-title">Amazing!</div>
+    <p style="font-family:'Caveat',cursive;font-size:1.3rem;opacity:0.9;" id="c-complete-sub">Now for the real surprise...</p>
+    <button class="btn-primary" onclick="goToGallery()">See the pic is ture 📸</button>
+  </div>
+</div>
+
+<!-- ══════ SCREEN 4 · GALLERY ══════ -->
+<div id="screen-gallery" class="screen">
+  <div class="gallery-header">
+    <div class="gallery-tag">📸 Cute pics of jhared</div>
+    <h2 class="gallery-title">Your <span>Moments</span></h2>
+    <p class="gallery-subtitle">every photo tells story 💛</p>
+  </div>
+  <div class="polaroid-grid" id="polaroid-grid"></div>
+  <div class="bday-card">
+    <span class="card-confetti" style="top:20px;left:20px">🎊</span>
+    <span class="card-confetti" style="top:20px;right:20px">🎉</span>
+    <span class="card-confetti" style="bottom:20px;left:20px">⭐</span>
+    <span class="card-confetti" style="bottom:20px;right:20px">🌸</span>
+    <span class="card-emoji">🎂</span>
+    <h3 class="card-title">Happy Birthday BFF, bes, teh!</h3>
+    <p class="card-message">
+      Thank you for being the most amazing person in my life.
+      Every bardagulan, every laugh, every late-night chika —
+      I treasure them all. You make the world so much brighter
+      just by being you. ✨<br><br>
+      Here's to another year of making memories,
+      growing together, and being absolutely chaotic side by side.
+      I love you bff! 🌙
+    </p>
+    <p class="card-sig">— arnel</p>
+        <p><b>              your BFF forever 💕</b></p>
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div id="lightbox">
+  <div class="lightbox-inner">
+    <button id="lightbox-close" onclick="closeLightbox()">✕</button>
+    <div id="lightbox-content"></div>
+    <div class="lightbox-caption" id="lightbox-caption"></div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──
+const photos = [
+  {img:'pic1.jpg',bg:'linear-gradient(135deg,#FF6B9D,#FFB3CC)',caption:'So pogi\nmy favorite one!'},
+  {img:'pic2.jpg',bg:'linear-gradient(135deg,#74C0FC,#06D6A0)',caption:'Beach days yarn?\nhit different 🌊'},
+  {img:'pic3.jpg',bg:'linear-gradient(135deg,#FFD166,#FF9A76)',caption:'Pizza > everything\nexcept you lol 🍕'},
+  {img:'pic4.jpg',bg:'linear-gradient(135deg,#C77DFF,#FF6B9D)',caption:'kinsa imong gi lantaw?\neme eme ka teh ✨'},
+  {img:'pic5.jpg',bg:'linear-gradient(135deg,#06D6A0,#74C0FC)',caption:'Mirror shot yan sha \nata is ke 🪞'},
+  {img:'pic6.jpg',bg:'linear-gradient(135deg,#FF9A76,#FFD166)',caption:'Mirror shot na naman?\nbarang ka te barang ka te 🪬'},
+  {img:'pic7.jpg',bg:'linear-gradient(135deg,#4361EE,#C77DFF)',caption:'Red for bbm?\nmarcos ka pala ha 😤'},
+  {img:'pic8.jpg',bg:'linear-gradient(135deg,#FF6B9D,#FFD166)',caption:'Titikman, luluhadan, papakasalan, and everything nice\nhmmm char char 🤮'},
+  {img:'pic9.jpg',bg:'linear-gradient(135deg,#FFD166,#06D6A0)',caption:'Ughh daddy rob\nsarap sarapan ka dito teh 🌺'},
+  {img:'pic10.jpg',bg:'linear-gradient(135deg,#FF9A76,#C77DFF)',caption:'Blue is for bluetooth or blueming?\nga joke ko or wala? 😂'},
+  {img:'pic11.jpg',bg:'linear-gradient(135deg,#74C0FC,#FF6B9D)',caption:'Solid supporter jud ka ni bbm\ngrabig idol uy makabuang ems 💪'},
+  {img:'pic12.jpg',bg:'linear-gradient(135deg,#FFD166,#FF6B9D)',caption:'Red siguro imong fave color\nor idol rajud nimos bbm? 😡'},
+];
+const rotations=[-3,2,-1.5,3,-2.5,1,-2,2.5,-1,3,-3,1.5];
+
+// ── FLOATING DECO ──
+const decoEmojis=['🌸','⭐','💛','🎈','✨','🌟','💕','🎊'];
+function spawnDeco(){
+  const el=document.createElement('div');el.className='floating-deco';
+  el.textContent=decoEmojis[Math.floor(Math.random()*decoEmojis.length)];
+  el.style.left=Math.random()*100+'vw';
+  el.style.animationDuration=(8+Math.random()*8)+'s';
+  el.style.animationDelay=(-Math.random()*8)+'s';
+  el.style.fontSize=(0.8+Math.random()*1.2)+'rem';
+  document.getElementById('floating-deco-container').appendChild(el);
+  setTimeout(()=>el.remove(),16000);
+}
+for(let i=0;i<12;i++)spawnDeco();
+setInterval(spawnDeco,2000);
+
+// ── SPARKLE TRAIL ──
+const sparkleIcons=['✨','⭐','💫','🌟','💕','🌸'];
+document.addEventListener('mousemove',e=>{
+  if(Math.random()>0.85){
+    const s=document.createElement('div');s.className='sparkle';
+    s.textContent=sparkleIcons[Math.floor(Math.random()*sparkleIcons.length)];
+    s.style.left=(e.clientX-10)+'px';s.style.top=(e.clientY-10)+'px';
+    document.getElementById('sparkle-container').appendChild(s);
+    setTimeout(()=>s.remove(),800);
+  }
+});
+
+// ── MUSIC ──
+const music=document.getElementById('bg-music');
+const musicBtn=document.getElementById('music-btn');
+let musicPlaying=false;
+musicBtn.addEventListener('click',()=>{
+  if(musicPlaying){music.pause();musicBtn.textContent='🔇';musicPlaying=false;}
+  else{music.play().catch(()=>{});musicBtn.textContent='🎵';musicPlaying=true;}
+});
+function tryPlayMusic(){
+  music.play().then(()=>{musicPlaying=true;musicBtn.textContent='🎵';}).catch(()=>{});
+}
+
+// ── NAVIGATION ──
+function goTo(from,to){
+  document.getElementById(from).classList.remove('active');
+  document.getElementById(to).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ══════════════════════════════════
+// GAME 1 · BALLOON POP
+// ══════════════════════════════════
+const balloonEmojis=['🎈','🎀','🎊','🎁','🌸','⭐','💕','🌟','🎉','✨','💛','🌺'];
+let bScore=0,bTotal=12,bOver=false;
+
+function startGame1(){
+  goTo('screen-welcome','screen-game1');
+  tryPlayMusic();
+  bScore=0;bOver=false;
+  document.getElementById('b-complete').classList.remove('show');
+  document.getElementById('balloon-arena').innerHTML='';
+  updateBScore();
+  balloonEmojis.forEach((emoji,i)=>setTimeout(()=>{if(!bOver)spawnBalloon(emoji);},i*300));
+}
+
+function spawnBalloon(emoji){
+  const arena=document.getElementById('balloon-arena');
+  const el=document.createElement('div');el.className='balloon';el.textContent=emoji;
+  const x=30+Math.random()*(arena.offsetWidth-100);
+  const y=30+Math.random()*(arena.offsetHeight-80);
+  el.style.left=x+'px';el.style.top=y+'px';
+  el.style.animationDuration=(2+Math.random()*2)+'s';
+  el.style.animationDelay=(-Math.random()*2)+'s';
+  el.addEventListener('click',()=>popBalloon(el,x,y));
+  arena.appendChild(el);
+}
+
+function popBalloon(el,x,y){
+  if(el.classList.contains('popped')||bOver)return;
+  el.classList.add('popped');
+  burstConfetti(document.getElementById('balloon-arena'),x,y);
+  bScore++;updateBScore();
+  setTimeout(()=>el.remove(),300);
+  if(bScore>=bTotal){bOver=true;setTimeout(()=>document.getElementById('b-complete').classList.add('show'),500);}
+}
+
+function updateBScore(){
+  document.getElementById('b-score-text').textContent=`${bScore} / ${bTotal} popped`;
+  document.getElementById('b-progress').style.width=(bScore/bTotal*100)+'%';
+}
+
+function burstConfetti(container,x,y){
+  const items=['🌸','⭐','✨','💕','🎊','🌟'];
+  for(let i=0;i<6;i++){
+    const c=document.createElement('div');c.className='confetti-burst';
+    c.textContent=items[i%items.length];
+    c.style.setProperty('--dx',(Math.random()-0.5)*100+'px');
+    c.style.setProperty('--dy',(Math.random()-0.5)*100+'px');
+    c.style.left=(x+20)+'px';c.style.top=(y+20)+'px';
+    container.appendChild(c);setTimeout(()=>c.remove(),800);
+  }
+}
+
+// ══════════════════════════════════
+// GAME 2 · CATCH THE GIFTS
+// ══════════════════════════════════
+const catchGoal=15;
+const giftPool=['🎁','🎀','🌸','⭐','🍰','🧁','💝','🌟','🎊','💕'];
+const badPool=['💣','🌧️','😈'];
+let cScore=0,cLives=3,cOver=false,cSpawnTimer=null,cSpeed=1200;
+let basketX=300,arenaRect=null;
+
+function startGame2(){
+  goTo('screen-game1','screen-game2');
+  cScore=0;cLives=3;cOver=false;cSpeed=1200;
+  document.getElementById('c-complete').classList.remove('show');
+  document.getElementById('catch-arena').querySelectorAll('.falling-item,.catch-flash').forEach(e=>e.remove());
+  document.getElementById('c-score-text').textContent='Score: 0';
+  document.getElementById('catch-lives').textContent='❤️❤️❤️';
+  document.getElementById('c-progress').style.width='0%';
+
+  const arena=document.getElementById('catch-arena');
+  arenaRect=arena.getBoundingClientRect();
+  basketX=arenaRect.width/2;
+  document.getElementById('basket').style.left=basketX+'px';
+
+  arena.addEventListener('mousemove',onCatchMove);
+  arena.addEventListener('touchmove',onCatchTouch,{passive:true});
+
+  scheduleCatchDrop();
+}
+
+function onCatchMove(e){
+  arenaRect=document.getElementById('catch-arena').getBoundingClientRect();
+  basketX=e.clientX-arenaRect.left;
+  moveBasket();
+}
+function onCatchTouch(e){
+  arenaRect=document.getElementById('catch-arena').getBoundingClientRect();
+  basketX=e.touches[0].clientX-arenaRect.left;
+  moveBasket();
+}
+function moveBasket(){
+  const w=document.getElementById('catch-arena').offsetWidth;
+  basketX=Math.max(30,Math.min(w-30,basketX));
+  document.getElementById('basket').style.left=basketX+'px';
+}
+
+function scheduleCatchDrop(){
+  if(cOver)return;
+  cSpawnTimer=setTimeout(()=>{
+    dropItem();
+    cSpeed=Math.max(450,cSpeed-40);
+    scheduleCatchDrop();
+  },cSpeed);
+}
+
+function dropItem(){
+  if(cOver)return;
+  const arena=document.getElementById('catch-arena');
+  const isBad=Math.random()<0.22;
+  const pool=isBad?badPool:giftPool;
+  const emoji=pool[Math.floor(Math.random()*pool.length)];
+  const el=document.createElement('div');el.className='falling-item';el.textContent=emoji;
+  const x=20+Math.random()*(arena.offsetWidth-60);
+  const dur=2.4+Math.random()*1.4;
+  el.style.left=x+'px';el.style.top='0px';el.style.animationDuration=dur+'s';
+  arena.appendChild(el);
+
+  const ticker=setInterval(()=>{
+    if(!el.parentNode){clearInterval(ticker);return;}
+    const eR=el.getBoundingClientRect();
+    const bEl=document.getElementById('basket');
+    const bR=bEl.getBoundingClientRect();
+    // caught
+    if(eR.bottom>=bR.top-5&&eR.left<bR.right&&eR.right>bR.left&&eR.top<bR.bottom){
+      clearInterval(ticker);el.remove();
+      isBad?loseLive(x):catchPoint(x);
+      return;
+    }
+    // missed bottom
+    if(eR.top>bR.bottom+30){
+      clearInterval(ticker);
+      if(el.parentNode)el.remove();
+      if(!isBad)loseLive(x);
+    }
+  },50);
+}
+
+function catchPoint(x){
+  cScore++;
+  document.getElementById('c-score-text').textContent=`Score: ${cScore}`;
+  document.getElementById('c-progress').style.width=(Math.min(cScore,catchGoal)/catchGoal*100)+'%';
+  showCatchFlash('✨',x,document.getElementById('catch-arena').offsetHeight-110);
+  if(cScore>=catchGoal)endCatch(true);
+}
+
+function loseLive(x){
+  if(cOver)return;
+  cLives--;
+  const h=['❤️❤️❤️','❤️❤️🖤','❤️🖤🖤','🖤🖤🖤'];
+  document.getElementById('catch-lives').textContent=h[Math.max(0,3-cLives)];
+  showCatchFlash('💔',x,document.getElementById('catch-arena').offsetHeight-110);
+  if(cLives<=0)endCatch(false);
+}
+
+function showCatchFlash(emoji,x,y){
+  const f=document.createElement('div');f.className='catch-flash';
+  f.textContent=emoji;f.style.left=x+'px';f.style.top=y+'px';
+  document.getElementById('catch-arena').appendChild(f);
+  setTimeout(()=>f.remove(),700);
+}
+
+function endCatch(won){
+  cOver=true;
+  clearTimeout(cSpawnTimer);
+  const arena=document.getElementById('catch-arena');
+  arena.removeEventListener('mousemove',onCatchMove);
+  arena.removeEventListener('touchmove',onCatchTouch);
+  document.getElementById('c-emoji').textContent=won?'🌟':'🥲';
+  document.getElementById('c-complete-title').textContent=won?'You caught them all! 🎁':`Score: ${cScore} — So close!`;
+  document.getElementById('c-complete-sub').textContent=won?`Amazing score: ${cScore}! Now for the real surprise...`:'No worries, let\'s see the memories!';
+  setTimeout(()=>document.getElementById('c-complete').classList.add('show'),500);
+}
+
+// ── GALLERY ──
+function goToGallery(){
+  goTo('screen-game2','screen-gallery');
+  buildGallery();
+  spawnHearts();
+}
+
+function buildGallery(){
+  const grid=document.getElementById('polaroid-grid');
+  if(grid.children.length>0)return;
+  photos.forEach((photo,i)=>{
+    const rot=rotations[i%rotations.length];
+    const wrap=document.createElement('div');
+    wrap.className='polaroid-wrap';
+    wrap.style.setProperty('--rot',rot+'deg');
+    wrap.style.animationDelay=(i*0.12)+'s';
+    const p=document.createElement('div');
+    p.className='polaroid';p.style.transform=`rotate(${rot}deg)`;
+    p.style.setProperty('--rot',rot+'deg');
+    const tape=document.createElement('div');tape.className='polaroid-tape';
+    const ph=document.createElement('div');
+    ph.className='photo-placeholder';ph.style.background=photo.bg;
+    if(photo.img){
+      ph.innerHTML=`<img src="${photo.img}" style="width:100%;height:100%;object-fit:cover;border-radius:2px;display:block;">`;
+    } else {
+      ph.innerHTML=`<span>${photo.emoji}</span><span class="placeholder-label">Add photo here!</span>`;
+    }
+    const cap=document.createElement('div');
+    cap.className='polaroid-caption';cap.textContent=photo.caption.split('\n')[0];
+    p.appendChild(tape);p.appendChild(ph);p.appendChild(cap);
+    wrap.appendChild(p);grid.appendChild(wrap);
+    p.addEventListener('click',()=>openLightbox(photo));
+  });
+}
+ 
+function openLightbox(photo){
+  const inner = photo.img
+    ? `<img src="${photo.img}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:2px;display:block;">`
+    : `<div class="lightbox-photo-placeholder" style="background:${photo.bg}"><span style="font-size:5rem">${photo.emoji}</span></div>`;
+  document.getElementById('lightbox-content').innerHTML=inner;
+  document.getElementById('lightbox-caption').innerHTML=photo.caption.replace('\n','<br>');
+  document.getElementById('lightbox').classList.add('open');
+}
+function closeLightbox(){document.getElementById('lightbox').classList.remove('open');}
+document.getElementById('lightbox').addEventListener('click',e=>{
+  if(e.target===document.getElementById('lightbox'))closeLightbox();
+});
+
+// ── FLOATING HEARTS ──
+function spawnHearts(){
+  const h=['💕','❤️','💛','💚','💜','💙','🩷','🌸'];
+  setInterval(()=>{
+    const el=document.createElement('div');el.className='floating-heart';
+    el.textContent=h[Math.floor(Math.random()*h.length)];
+    el.style.left=Math.random()*100+'vw';el.style.bottom='-20px';
+    el.style.animationDuration=(3+Math.random()*3)+'s';
+    el.style.fontSize=(1+Math.random()*1.2)+'rem';
+    document.body.appendChild(el);setTimeout(()=>el.remove(),6000);
+  },800);
+}
+</script>
+</body>
+</html>
